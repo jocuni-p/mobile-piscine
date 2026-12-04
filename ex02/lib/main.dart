@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-// Starting point. Create MyApp and never change
 void main() {
   runApp(const MyApp());
 }
@@ -44,7 +43,8 @@ class _MyHomePageState extends State<MyHomePage> {
   // LOGICA
   // Esto vivira siempre que la pantalla exista, aunque build se repinte muchas veces
   // The underscore '_' makes private the expression. It only can be used inside this class.
-  // Declaro el controlador como variable de la clase
+
+  // Declaro los controladores como variables de la clase
   final TextEditingController _expressionCtrl = TextEditingController(
     text: '0',
   );
@@ -62,6 +62,47 @@ class _MyHomePageState extends State<MyHomePage> {
     debugPrint('Button pressed: $label');
   }
 
+  Widget _key(String label) {
+    if (label.isEmpty) {
+      return Expanded(
+        // SizedBox: widget que ocupa espacio sin dibujar nada
+        child: const SizedBox(),
+      );
+    }
+    // Lo guardo como variable de la funcion, solo para acortar su llamada
+    final colors = Theme.of(context).colorScheme;
+
+    // Flag para identificar las teclas de borrar
+    /* bool isClearKey = false;
+    // Variable para etiquetar operadores
+    if (label == 'C' || label == 'AC') {
+      isClearKey = true;
+    } */
+    final bool isClearKey = label == 'C' || label == 'AC';
+
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.all(2),
+        child: TextButton(
+          // Recibe: funcion->que hacer, child->que se ve dentro del boton
+          onPressed: () => _onKeyPressed(label),
+          style: TextButton.styleFrom(
+            minimumSize: Size.zero, // sin tamaño mínimo
+            padding: EdgeInsets.zero, // sin espacio interno
+            tapTargetSize:
+                MaterialTapTargetSize.shrinkWrap, // sin la zona extra de toque
+            backgroundColor: colors.primary,
+            foregroundColor: isClearKey ? colors.error : colors.onPrimary,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+          child: Text(label),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -73,52 +114,88 @@ class _MyHomePageState extends State<MyHomePage> {
         backgroundColor: Theme.of(context).colorScheme.primary,
         title: Text(widget.title),
       ),
-      body: //Center(
-          // Center its content
-          //child:
-          Column(
-            //Put his children one below the other
-            //mainAxisAlignment: .center, // mainAxis is vertical
-            //crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              // El TextFiled ocupa todo el ancho por defecto
-              TextField(
-                controller: _expressionCtrl,
-                readOnly: true,
-                textAlign: TextAlign.right,
+      body: SafeArea(
+        child: Column(
+          //Put his children one below the other
+          children: [
+            Expanded(
+              flex: 3,
+              child: Column(
+                children: [
+                  // El TextFiled ocupa todo el ancho por defecto
+                  TextField(
+                    controller: _expressionCtrl,
+                    readOnly: true,
+                    textAlign: TextAlign.right,
+                    decoration: const InputDecoration(border: InputBorder.none),
+                  ),
+                  TextField(
+                    controller: _resultCtrl,
+                    readOnly: true,
+                    textAlign: TextAlign.right,
+                    decoration: const InputDecoration(border: InputBorder.none),
+                  ),
+                ],
               ),
-              TextField(
-                controller: _resultCtrl,
-                readOnly: true,
-                textAlign: TextAlign.right,
-              ),
-              Row(
+            ),
+            Expanded(
+              flex: 5, // Parámetro de Expanded que reparte el espacio en esa proporción
+              child: Column(
                 children: [
                   Expanded(
-                    child: TextButton(
-                      // Recibe: funcion->que hacer, child->que se ve dentro del boton
-                      onPressed: () => _onKeyPressed('7'),
-                      child: const Text('7'),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _key('7'),
+                        _key('8'),
+                        _key('9'),
+                        _key('C'),
+                        _key('AC'),
+                      ],
                     ),
                   ),
                   Expanded(
-                    child: TextButton(
-                      onPressed: () => _onKeyPressed('8'),
-                      child: const Text('8'),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _key('4'),
+                        _key('5'),
+                        _key('6'),
+                        _key('+'),
+                        _key('-'),
+                      ],
                     ),
                   ),
                   Expanded(
-                    child: TextButton(
-                      onPressed: () => _onKeyPressed('9'),
-                      child: const Text('9'),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _key('1'),
+                        _key('2'),
+                        _key('3'),
+                        _key('*'),
+                        _key('/'),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _key('0'),
+                        _key('.'),
+                        _key('00'),
+                        _key('='),
+                        _key(''),
+                      ],
                     ),
                   ),
                 ],
               ),
-              //const Text('holi'),
-            ],
-          ),
-      //),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
