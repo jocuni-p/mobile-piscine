@@ -28,7 +28,7 @@ class MyHomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Center(
-        // Center its content
+        // Center its content on both axis
         child: Column(
           //Put his children one below the other
           mainAxisAlignment: .center, // mainAxis is vertical

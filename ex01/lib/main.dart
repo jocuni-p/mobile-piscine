@@ -22,7 +22,7 @@ class MyApp extends StatelessWidget {
   }
 }
 
-// A StatefulWidget is presented in two classes
+// Es casi un envoltorio, solo crea su State
 class MyHomePage extends StatefulWidget {
   const MyHomePage({super.key});
 
@@ -30,29 +30,33 @@ class MyHomePage extends StatefulWidget {
   State<MyHomePage> createState() => _MyHomePageState();
 }
 
+// Clase privada (por el '_'), guarda los datos que cambian y contiene el build
+// El guión bajo _ significa privado al archivo, no a la clase
 class _MyHomePageState extends State<MyHomePage> {
-  bool _isHelloWorld = false;
+  bool _showHelloWorld = false; // ESTADO
+
+  void _toggleText() {
+    // metodo que cambia el estado. Si cambio _showHelloWorld sin el setState() la variable cambia pero la pantalla NO se entera.
+    setState(() {
+      _showHelloWorld = !_showHelloWorld;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Center(
-        // Center its content
-        child: Column(
-          //Put his children one below the other
-          mainAxisAlignment: .center, // mainAxis is vertical
-          children: [
-            Text(_isHelloWorld ? 'Hello World!' : 'A simple text'),
-            ElevatedButton(
-              onPressed: () {
-                setState(() {
-                  _isHelloWorld = !_isHelloWorld;
-                });
-              },
-              child: const Text('Click me'),
-            ),
-          ],
-        ),
+    // pinta según el estado
+    return Center(
+      // Center its content on both axis
+      child: Column(
+        //Put his children one below the other
+        mainAxisAlignment: .center, // mainAxis is vertical
+        children: [
+          Text(_showHelloWorld ? 'Hello World!' : 'A simple text'),
+          ElevatedButton(
+            onPressed: _toggleText, // se pasa la función sin ()
+            child: const Text('Click me'),
+          ),
+        ],
       ),
     );
   }

@@ -40,16 +40,19 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
-  // LOGICA
-  // Esto vivira siempre que la pantalla exista, aunque build se repinte muchas veces
-  // The underscore '_' makes private the expression. It only can be used inside this class.
+    /* Este orden es una convención, no una obligación: Dart no exige ninguna posición. Lo importante es que la lógica viva en métodos con nombre, no desperdigada dentro del árbol de widgets. */
+	
+  //1. VARIABLES DE ESTADO (los datos que cambian)
+  // The underscore '_' makes private the expression. It only can be used inside this file.
 
+  // 2. CONTROLADORES Y OBJETOS DE APOYO
   // Declaro los controladores como variables de la clase
   final TextEditingController _expressionCtrl = TextEditingController(
     text: '0',
   );
   final TextEditingController _resultCtrl = TextEditingController(text: '0');
-
+  
+  // 3. CICLO DE VIDA
   @override
   // Metodo definido de Flutter: Libera el controlador cuando la pantalla desaparece
   void dispose() {
@@ -58,6 +61,7 @@ class _MyHomePageState extends State<MyHomePage> {
     super.dispose();
   }
 
+  // 4. METODOS DE LÓGICA (los que reaccionan a eventos y llaman a setState)
   void _onKeyPressed(String label) {
     debugPrint('Button pressed: $label');
   }
@@ -103,6 +107,7 @@ class _MyHomePageState extends State<MyHomePage> {
     );
   }
 
+  // 5. BUILD (va al final y pinta usando las variables)
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -114,18 +119,18 @@ class _MyHomePageState extends State<MyHomePage> {
         backgroundColor: Theme.of(context).colorScheme.primary,
         title: Text(widget.title),
       ),
-      body: SafeArea(
+      body: SafeArea(  // Evita que el contenido quede bajo el notch o la barra del sistema
         child: Column(
           //Put his children one below the other
           children: [
-            Expanded(
+            Expanded( 
               flex: 3,
               child: Column(
                 children: [
                   // El TextFiled ocupa todo el ancho por defecto
-                  TextField(
+                  TextField(  // Para mostrar, no para escribir
                     controller: _expressionCtrl,
-                    readOnly: true,
+                    readOnly: true, // Impide que salga el teclado del sistema
                     textAlign: TextAlign.right,
                     decoration: const InputDecoration(border: InputBorder.none),
                   ),
