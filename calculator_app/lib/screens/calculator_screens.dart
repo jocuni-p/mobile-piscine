@@ -1,15 +1,7 @@
 // lib/screens/calculator_screen.dart
 import 'package:material_ui/material_ui.dart';
 import 'package:calculator_app/widgets/calc_button.dart';
-
-/* final _logic = CalculatorLogic();
-
-void _onButtonPressed(String label) {
-  setState(() {
-    if (label == '=') _result = _logic.evaluate(_expression);
-    // ...
-  });
-} */
+import 'package:calculator_app/logic/calculator_logic.dart';
 
 class CalculatorPage extends StatefulWidget {
   const CalculatorPage({super.key, required this.title});
@@ -21,10 +13,18 @@ class CalculatorPage extends StatefulWidget {
 }
 
 class _CalculatorPageState extends State<CalculatorPage> {
+  // Guarda la expression
+  String _expression = '0';
+
+  // 'TextEditingController' es la class y '_expressionCtrl' es su objeto que guardo en la pantalla
   final TextEditingController _expressionCtrl = TextEditingController(
     text: '0',
   );
   final TextEditingController _resultCtrl = TextEditingController(text: '0');
+
+  // Creo un objeto de la class CalculatorLogic para acceder a la logica.
+  // Dart deduce solo el tipo viendo lo que hay a la derecha.
+  final _logic = CalculatorLogic();
 
   // 3. CICLO DE VIDA
   @override
@@ -35,8 +35,22 @@ class _CalculatorPageState extends State<CalculatorPage> {
     super.dispose();
   }
 
+  // Es el dispatcher, manda cada pulsacion a su logica
   void _onButtonPressed(String label) {
     debugPrint('Button pressed: $label');
+    switch (label) {
+      case 'AC':
+        _expression = '0';
+        _resultCtrl.text = '0';
+      case 'C':
+        _expression = _logic.deleteLast(_expression);
+      case '=':
+        _expression = _logic.evaluate(_expression);
+        _resultCtrl.text = _expression;
+      default:
+        _expression = _logic.append(_expression, label);
+    }
+    _expressionCtrl.text = _expression;
   }
 
   // 5. BUILD (va al final y pinta usando las variables)
@@ -62,7 +76,7 @@ class _CalculatorPageState extends State<CalculatorPage> {
                 children: [
                   // El TextFiled ocupa todo el ancho por defecto
                   TextField(
-                    // Para mostrar, no para escribir
+                    // Para mostrar, no para escribir. El TextFild escucha todo el tiemo a su controller y si algo cambia, repinta solo el TextField.
                     controller: _expressionCtrl,
                     readOnly: true, // Impide que salga el teclado del sistema
                     textAlign: TextAlign.right,
@@ -85,11 +99,11 @@ class _CalculatorPageState extends State<CalculatorPage> {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        CalcButton(label: '7', onPressed: _onButtonPressed,),
-                        CalcButton(label: '8', onPressed: _onButtonPressed,),
-                        CalcButton(label: '9', onPressed: _onButtonPressed,),
-                        CalcButton(label: 'C', onPressed: _onButtonPressed,),
-                        CalcButton(label: 'AC', onPressed: _onButtonPressed,),
+                        CalcButton(label: '7', onPressed: _onButtonPressed),
+                        CalcButton(label: '8', onPressed: _onButtonPressed),
+                        CalcButton(label: '9', onPressed: _onButtonPressed),
+                        CalcButton(label: 'C', onPressed: _onButtonPressed),
+                        CalcButton(label: 'AC', onPressed: _onButtonPressed),
                       ],
                     ),
                   ),
@@ -97,11 +111,11 @@ class _CalculatorPageState extends State<CalculatorPage> {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        CalcButton(label: '4', onPressed: _onButtonPressed,),
-                        CalcButton(label: '5', onPressed: _onButtonPressed,),
-                        CalcButton(label: '6', onPressed: _onButtonPressed,),
-                        CalcButton(label: '+', onPressed: _onButtonPressed,),
-                        CalcButton(label: '-', onPressed: _onButtonPressed,),
+                        CalcButton(label: '4', onPressed: _onButtonPressed),
+                        CalcButton(label: '5', onPressed: _onButtonPressed),
+                        CalcButton(label: '6', onPressed: _onButtonPressed),
+                        CalcButton(label: '+', onPressed: _onButtonPressed),
+                        CalcButton(label: '-', onPressed: _onButtonPressed),
                       ],
                     ),
                   ),
@@ -109,11 +123,11 @@ class _CalculatorPageState extends State<CalculatorPage> {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        CalcButton(label: '1', onPressed: _onButtonPressed,),
-                        CalcButton(label: '2', onPressed: _onButtonPressed,),
-                        CalcButton(label: '3', onPressed: _onButtonPressed,),
-                        CalcButton(label: '*', onPressed: _onButtonPressed,),
-                        CalcButton(label: '/', onPressed: _onButtonPressed,),
+                        CalcButton(label: '1', onPressed: _onButtonPressed),
+                        CalcButton(label: '2', onPressed: _onButtonPressed),
+                        CalcButton(label: '3', onPressed: _onButtonPressed),
+                        CalcButton(label: '*', onPressed: _onButtonPressed),
+                        CalcButton(label: '/', onPressed: _onButtonPressed),
                       ],
                     ),
                   ),
@@ -121,11 +135,11 @@ class _CalculatorPageState extends State<CalculatorPage> {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        CalcButton(label: '0', onPressed: _onButtonPressed,),
-                        CalcButton(label: '.', onPressed: _onButtonPressed,),
-                        CalcButton(label: '00', onPressed: _onButtonPressed,),
-                        CalcButton(label: '=', onPressed: _onButtonPressed,),
-                        CalcButton(label: '', onPressed: _onButtonPressed,),
+                        CalcButton(label: '0', onPressed: _onButtonPressed),
+                        CalcButton(label: '.', onPressed: _onButtonPressed),
+                        CalcButton(label: '00', onPressed: _onButtonPressed),
+                        CalcButton(label: '=', onPressed: _onButtonPressed),
+                        CalcButton(label: '', onPressed: _onButtonPressed),
                       ],
                     ),
                   ),
