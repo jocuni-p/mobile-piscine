@@ -1,7 +1,7 @@
 // lib/screens/calculator_screen.dart
+import 'package:calculator_app/logic/calculator_logic.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:calculator_app/widgets/calc_button.dart';
-import 'package:calculator_app/logic/calculator_logic.dart';
 
 class CalculatorPage extends StatefulWidget {
   const CalculatorPage({super.key, required this.title});
@@ -45,8 +45,7 @@ class _CalculatorPageState extends State<CalculatorPage> {
       case 'C':
         _expression = _logic.deleteLast(_expression);
       case '=':
-        _expression = _logic.evaluate(_expression);
-        _resultCtrl.text = _expression;
+        _resultCtrl.text = _logic.evaluate(_expression);
       default:
         _expression = _logic.append(_expression, label);
     }

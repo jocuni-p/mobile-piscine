@@ -45,18 +45,20 @@ class _MyHomePageState extends State<MyHomePage> {
   @override
   Widget build(BuildContext context) {
     // pinta según el estado
-    return Center(
-      // Center its content on both axis
-      child: Column(
-        //Put his children one below the other
-        mainAxisAlignment: .center, // mainAxis is vertical
-        children: [
-          Text(_showHelloWorld ? 'Hello World!' : 'A simple text'),
-          ElevatedButton(
-            onPressed: _toggleText, // se pasa la función sin ()
-            child: const Text('Click me'),
-          ),
-        ],
+    return Scaffold(
+      body: Center(
+        // Center its content on both axis
+        child: Column(
+          //Put his children one below the other
+          mainAxisAlignment: .center, // mainAxis is vertical
+          children: [
+            Text(_showHelloWorld ? 'Hello World!' : 'A simple text'),
+            ElevatedButton(
+              onPressed: _toggleText, // se pasa la función sin ()
+              child: const Text('Click me'),
+            ),
+          ],
+        ),
       ),
     );
   }
