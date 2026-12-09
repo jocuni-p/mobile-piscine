@@ -78,7 +78,7 @@ class _CalculatorPageState extends State<CalculatorPage> {
                     // Para mostrar, no para escribir. El TextFild escucha todo el tiemo a su controller y si algo cambia, repinta solo el TextField.
                     controller: _expressionCtrl,
                     readOnly: true, // Impide que salga el teclado del sistema
-                    textAlign: TextAlign.right,
+                    textAlign: TextAlign.end,
                     decoration: const InputDecoration(border: InputBorder.none),
                   ),
                   TextField(
