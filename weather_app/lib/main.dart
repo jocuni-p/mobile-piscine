@@ -11,7 +11,11 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'weather_app',
-      theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.deepPurple)),
+      theme: ThemeData(
+        colorScheme: .fromSeed(
+          seedColor: const Color.fromARGB(255, 244, 23, 211),
+        ),
+      ),
       home: const MyHomePage(),
     );
   }
@@ -20,61 +24,99 @@ class MyApp extends StatelessWidget {
 class MyHomePage extends StatefulWidget {
   const MyHomePage({super.key});
 
-  //final String title;
-
   @override
   State<MyHomePage> createState() => _MyHomePageState();
 }
 
 class _MyHomePageState extends State<MyHomePage> {
-  //String _myGeolocation = '';
-  String _Location = '';
+  String _location = '';
 
   void _onSubmitted(String value) {
     setState(() {
-      _Location = value;
-      debugPrint('LOCATION');
+      _location = value;
     });
   }
 
   void _onPressed() {
-    //La forma de llamar a setState: pasandole otra funcion anonima como parametro
+    //La forma de llamar a setState: pasandole una funcion anónima como parámetro
     // Un setState sirve para cambiar una variable y avisar a Flutter de que vuelva a dibujar la pantalla.
     setState(() {
-      if (_Location == '') {
-        _Location = 'Geolocation';
-      }
-      debugPrint('GEOLOCATION');
+      _location = 'Geolocation';
     });
+  }
+
+  // Metodo privado que devuelve un Widget y recibe un String
+  Widget _buildTabPage(String tabName) {
+    return Column(
+      mainAxisAlignment: .center,
+      children: [Text(tabName), Text(_location)],
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        //foregroundColor: Theme.of(context).colorScheme.onPrimary,
-        // El title como padre de TextField ya le pone unos limites de espacio
-        title: TextField(
-          //controller: _resultCtrl,
-          decoration: const InputDecoration(hintText: "Search a city"),
-          onSubmitted: _onSubmitted,
-        ),
-        //actions es una lista de widgets
-        actions: [
-          // Icons: es un catalogo de iconos ya hechos
-          // Icon: es un widget (con uno del catalogo y lo dibuja)
-          IconButton(
-            icon: const Icon(Icons.my_location),
-            onPressed: _onPressed,
+    return DefaultTabController(
+      // tiene el parametro por default initialIndex = 0, para definir por cual empieza
+      length: 3,
+      child: Scaffold(
+        appBar: AppBar(
+          backgroundColor: Theme.of(context).colorScheme.primary,
+          // El title como padre de TextField ya le pone unos limites de espacio
+          title: TextField(
+            cursorColor: Theme.of(context).colorScheme.onPrimary,
+            style: TextStyle(color: Theme.of(context).colorScheme.onPrimary),
+            decoration: InputDecoration(
+              isDense: true,
+              hintText: "Search a city",
+              hintStyle: TextStyle(
+                color: Theme.of(context).colorScheme.onPrimary,
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.all(Radius.circular(30)),
+                borderSide: BorderSide(
+                  color: Theme.of(context).colorScheme.onPrimary,
+                  width: 1.5,
+                ),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.all(Radius.circular(30)),
+                borderSide: BorderSide(
+                  color: Theme.of(context).colorScheme.onPrimary,
+                  width: 1.5,
+                ),
+              ),
+              prefixIcon: Icon(Icons.search),
+              prefixIconColor: Theme.of(context).colorScheme.onPrimary,
+            ),
+            //La función (_onSubmitted) ha de tener la forma que espera el TextField, con parametro string
+            onSubmitted: _onSubmitted,
           ),
-        ],
-      ),
-
-      body: Center(
-        child: Column(
-          mainAxisAlignment: .center,
-          children: [Text(_Location)],
+          //actions es una lista de widgets
+          actions: [
+            // Icons: es un catalogo de iconos ya hechos
+            // Icon: es un widget (con uno del catalogo y lo dibuja)
+            IconButton(
+              icon: const Icon(Icons.my_location),
+              color: Theme.of(context).colorScheme.onPrimary,
+              onPressed: _onPressed,
+            ),
+          ],
+        ),
+        body: TabBarView(
+          children: [
+            _buildTabPage('Currently'),
+            _buildTabPage('Today'),
+            _buildTabPage('Weekly'),
+          ],
+        ),
+        bottomNavigationBar: BottomAppBar(
+          child: const TabBar(
+            tabs: [
+              Tab(text: 'Currently', icon: Icon(Icons.schedule)),
+              Tab(text: 'Today', icon: Icon(Icons.calendar_today_rounded)),
+              Tab(text: 'Weekly', icon: Icon(Icons.calendar_view_week)),
+            ],
+          ),
         ),
       ),
     );
