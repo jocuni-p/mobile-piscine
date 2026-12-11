@@ -66,6 +66,7 @@ class _MyHomePageState extends State<MyHomePage> {
             cursorColor: Theme.of(context).colorScheme.onPrimary,
             style: TextStyle(color: Theme.of(context).colorScheme.onPrimary),
             decoration: InputDecoration(
+              // Hace un poco mas bajo el TextField para que se vean sus bordes en el appBar
               isDense: true,
               hintText: "Search a city",
               hintStyle: TextStyle(
@@ -94,7 +95,7 @@ class _MyHomePageState extends State<MyHomePage> {
           //actions es una lista de widgets
           actions: [
             // Icons: es un catalogo de iconos ya hechos
-            // Icon: es un widget (con uno del catalogo y lo dibuja)
+            // Icon: es un widget (catalogo.icono)
             IconButton(
               icon: const Icon(Icons.my_location),
               color: Theme.of(context).colorScheme.onPrimary,
