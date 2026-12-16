@@ -1,4 +1,5 @@
- import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:medium_weather_app/services/location_service.dart';
 
 void main() {
   runApp(const MyApp());
@@ -10,7 +11,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'weather_app',
+      title: 'medium_weather_app',
       theme: ThemeData(
         colorScheme: .fromSeed(
           seedColor: const Color.fromARGB(255, 244, 23, 211),
@@ -30,18 +31,18 @@ class MyHomePage extends StatefulWidget {
 
 class _MyHomePageState extends State<MyHomePage> {
   String _location = '';
-
   void _onSubmitted(String value) {
     setState(() {
       _location = value;
     });
   }
 
-  void _onPressed() {
+  Future<void> _onPressed() async {
+    final coords = await myPosition();
     //La forma de llamar a setState: pasandole una funcion anónima como parámetro
     // Un setState sirve para cambiar una variable y avisar a Flutter de que vuelva a dibujar la pantalla.
     setState(() {
-      _location = 'Geolocation';
+      _location = '${coords.latitude}, ${coords.longitude}';
     });
   }
 
@@ -94,8 +95,8 @@ class _MyHomePageState extends State<MyHomePage> {
           ),
           //actions es una lista de widgets
           actions: [
-            // Icons: es un catalogo de iconos ya hechos
-            // Icon: es un widget (catalogo.icono)
+            // Icons: catalogo de iconos ya hechos
+            // Icon: widget (catalogo.icono)
             IconButton(
               icon: const Icon(Icons.my_location),
               color: Theme.of(context).colorScheme.onPrimary,
