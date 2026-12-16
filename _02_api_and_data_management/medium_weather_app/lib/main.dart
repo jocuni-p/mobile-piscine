@@ -31,19 +31,46 @@ class MyHomePage extends StatefulWidget {
 
 class _MyHomePageState extends State<MyHomePage> {
   String _location = '';
+
+  // Lo primero que hara es obtener los permisos para usar la geolocaclización del device
+  @override
+  void initState() {
+    super.initState(); // obligatorio siempre la primera línea (para que el padre haga su parte primero)
+    _getPosition();
+  }
+
   void _onSubmitted(String value) {
     setState(() {
       _location = value;
     });
   }
 
-  Future<void> _onPressed() async {
-    final coords = await myPosition();
-    //La forma de llamar a setState: pasandole una funcion anónima como parámetro
-    // Un setState sirve para cambiar una variable y avisar a Flutter de que vuelva a dibujar la pantalla.
-    setState(() {
-      _location = '${coords.latitude}, ${coords.longitude}';
-    });
+  // Si myPosition se sale con un throw, llega hasta aquí y se corta (sin try se pierde el error porque su Future<void> termina con error y nadie lo escucha)
+  Future<void> _getPosition() async {
+    try {
+      final coords = await myPosition();
+      //La forma de llamar a setState: pasandole una funcion anónima como parámetro
+      // Un setState sirve para cambiar una variable y avisar a Flutter de que vuelva a dibujar la pantalla.
+      setState(() {
+        _location = '${coords.latitude}, ${coords.longitude}';
+      });
+    } on LocationException catch (e) {
+      // traduce e.reason a un texto para el usuario
+      final message = switch (e.reason) {
+        LocationError.serviceDisabled => 'Location services are off. Turn them on in your device settings, or search for a city.',
+        LocationError.permissionDenied => 'Geolocation permission is denied, please enable it by tapping the location button or search for a city in the text field',
+        LocationError.permissionDeniedForever => 'Geolocation permission is denied permanently, please enable it in your app settings or search for a city in the text field',
+      };
+      setState(() {
+        _location = message;
+      });
+      // Genérico para pillar los posibles errores que no entren en LocationException
+    } catch (e) {
+      debugPrint(e.toString());
+      setState(() {
+        _location = 'Could not get your location';
+      });
+    }
   }
 
   // Metodo privado que devuelve un Widget y recibe un String
@@ -100,7 +127,7 @@ class _MyHomePageState extends State<MyHomePage> {
             IconButton(
               icon: const Icon(Icons.my_location),
               color: Theme.of(context).colorScheme.onPrimary,
-              onPressed: _onPressed,
+              onPressed: _getPosition,
             ),
           ],
         ),
