@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:medium_weather_app/services/geocoding_service.dart';
 import 'package:medium_weather_app/services/location_service.dart';
 
 void main() {
@@ -39,10 +40,12 @@ class _MyHomePageState extends State<MyHomePage> {
     _getPosition();
   }
 
-  void _onSubmitted(String value) {
+  Future<void> _onSubmitted(String value) async {
     setState(() {
       _location = value;
     });
+    final cities = await searchCities(value);
+    debugPrint('Ciudades encontradas: ${cities.length}');
   }
 
   // Si myPosition se sale con un throw, llega hasta aquí y se corta (sin try se pierde el error porque su Future<void> termina con error y nadie lo escucha)
