@@ -46,12 +46,19 @@ class _MyHomePageState extends State<MyHomePage> {
 
   /// Cada vez que cambia el texto en el buscador obtiene de una API las ciudades que encajan con ese texto y actualiza con el resultado la lista _cities del state.
   Future<void> _onChanged(String value) async {
-    final cities = await searchCities(value);
     debugPrint(value);
-    debugPrint(cities.length.toString());
+    if (value.length < 2) {
+      setState(() {
+        _cities = [];
+      });
+      debugPrint(_cities.length.toString());
+      return;
+    }
+    final cities = await searchCities(value);
     setState(() {
       _cities = cities;
     });
+    debugPrint(_cities.length.toString());
   }
 
   /// Actualiza el estado de _location
@@ -150,13 +157,26 @@ class _MyHomePageState extends State<MyHomePage> {
             ),
           ],
         ),
-        body: TabBarView(
-          children: [
-            _buildTabPage('Currently'),
-            _buildTabPage('Today'),
-            _buildTabPage('Weekly'),
-          ],
-        ),
+        body: _cities.isEmpty
+            ? TabBarView(
+                children: [
+                  _buildTabPage('Currently'),
+                  _buildTabPage('Today'),
+                  _buildTabPage('Weekly'),
+                ],
+              )
+            : ListView(
+                //children: _cities.map((city) => Text(city.name)).toList(),
+                // otra forma, mas habitual, de hacerlo en Flutter
+                children: [
+                  for (final city in _cities)
+                    ListTile(
+                      title: Text(city.name),
+                      // Si ninguno de los dos es null, juntalos con coma-espacio
+                      subtitle: Text([city.region, city.country].nonNulls.join(', ')),
+                    ),
+                ],
+              ),
         bottomNavigationBar: BottomAppBar(
           child: const TabBar(
             tabs: [
