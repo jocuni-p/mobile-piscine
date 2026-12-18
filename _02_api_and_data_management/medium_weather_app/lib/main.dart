@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:medium_weather_app/models/city.dart';
 import 'package:medium_weather_app/services/geocoding_service.dart';
 import 'package:medium_weather_app/services/location_service.dart';
 
@@ -32,23 +33,37 @@ class MyHomePage extends StatefulWidget {
 
 class _MyHomePageState extends State<MyHomePage> {
   String _location = '';
+  List<City> _cities = [];
 
-  // Lo primero que hara es obtener los permisos para usar la geolocaclización del device
+  /// Se ejecuta una sola vez, al crear el State y antes del primer build.
+  /// Llama a _getPosition sin await (sin esperarla) porque initState no puede ser async.
+  /// Cuando llegue la posición, _getPosition hará el setState.
   @override
   void initState() {
-    super.initState(); // obligatorio siempre la primera línea (para que el padre haga su parte primero)
+    super.initState(); // obligatorio siempre en la primera línea (para que el padre haga su parte primero)
     _getPosition();
   }
 
-  Future<void> _onSubmitted(String value) async {
+  /// Cada vez que cambia el texto en el buscador obtiene de una API las ciudades que encajan con ese texto y actualiza con el resultado la lista _cities del state.
+  Future<void> _onChanged(String value) async {
+    final cities = await searchCities(value);
+    debugPrint(value);
+    debugPrint(cities.length.toString());
+    setState(() {
+      _cities = cities;
+    });
+  }
+
+  /// Actualiza el estado de _location
+  void _onSubmitted(String value) {
     setState(() {
       _location = value;
     });
-    final cities = await searchCities(value);
-    debugPrint('Ciudades encontradas: ${cities.length}');
   }
 
-  // Si myPosition se sale con un throw, llega hasta aquí y se corta (sin try se pierde el error porque su Future<void> termina con error y nadie lo escucha)
+  /// Pide la posición al servicio y guarda en _location las coordenadas o un mensaje para el  usuario.
+  /// El try es necesario: quien la llama (initState, onPressed) no hace await,
+  /// así que sin él nadie capturaría el error y saldría `Unhandled Exception`.
   Future<void> _getPosition() async {
     try {
       final coords = await myPosition();
@@ -67,8 +82,8 @@ class _MyHomePageState extends State<MyHomePage> {
       setState(() {
         _location = message;
       });
-      // Genérico para pillar los posibles errores que no entren en LocationException
     } catch (e) {
+      // Genérico para pillar los posibles errores que no entren en LocationException
       debugPrint(e.toString());
       setState(() {
         _location = 'Could not get your location';
@@ -76,7 +91,7 @@ class _MyHomePageState extends State<MyHomePage> {
     }
   }
 
-  // Metodo privado que devuelve un Widget y recibe un String
+  /// Contenido de una pestaña: su nombre y el texto de _location.
   Widget _buildTabPage(String tabName) {
     return Column(
       mainAxisAlignment: .center,
@@ -92,7 +107,7 @@ class _MyHomePageState extends State<MyHomePage> {
       child: Scaffold(
         appBar: AppBar(
           backgroundColor: Theme.of(context).colorScheme.primary,
-          // El title como padre de TextField ya le pone unos limites de espacio
+          // El AppBar le da al title un ancho limitado. TextField lo necesita: sin límite de ancho, da error.
           title: TextField(
             cursorColor: Theme.of(context).colorScheme.onPrimary,
             style: TextStyle(color: Theme.of(context).colorScheme.onPrimary),
@@ -122,6 +137,7 @@ class _MyHomePageState extends State<MyHomePage> {
             ),
             //La función (_onSubmitted) ha de tener la forma que espera el TextField, con parametro string
             onSubmitted: _onSubmitted,
+            onChanged: _onChanged,
           ),
           //actions es una lista de widgets
           actions: [

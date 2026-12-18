@@ -1,5 +1,5 @@
-// Clase que solo guarda datos. No hace peticiones ni dibuja nada.
-// La creo para que el autocompletado del VSC me ayude a evitar errores y porque si me equivoco en el nombre de un campo, no compila.
+/// Una ciudad de la API de Geocoding. Solo guarda datos: no hace peticiones ni dibuja nada.
+/// Con una clase, VS Code autocompleta los campos y un nombre mal escrito no compila.
 
 class City {
   final String name;
@@ -17,8 +17,11 @@ class City {
     required this.longitude,
   });
 
-  // Traduce el Map en una City
-  // City.fromJson es un segundo constructor, con nombre propio. Recibe el Map de una ciudad y devuelve la City ya rellena. factory indica que es un constructor que hace return del objeto. fromJson es el nombre que se usa siempre en Dart para esto.
+  /// Segundo constructor, con nombre: traduce el Map de UNA ciudad del JSON en una City.
+  /// Es `factory` porque no crea el objeto él solo: lo devuelve con return
+  /// (aquí, llamando al constructor normal).
+  /// `fromJson` no viene de Dart: es el nombre que se usa por convención.
+  /// Es el único sitio que conoce los nombres de la API (admin1 → region).
   factory City.fromJson(Map<String, dynamic> json) {
     return City(
       name: json['name'],

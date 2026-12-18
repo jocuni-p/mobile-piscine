@@ -7,11 +7,13 @@ enum LocationError {
   permissionDeniedForever,
 }
 
+/// Error propio del servicio de ubicación. Lleva el motivo (reason)
+/// para que la pantalla sepa qué ha pasado sin comparar textos.
 class LocationException implements Exception {
   final LocationError reason;
   LocationException(this.reason);
 }
-
+/// Obtiene las coordenadas de geolocalización del movil. Si ubicación no está activada, pide permiso.
 // Retorna un Future en un primer momento, aunque después terminará con su valor o con su error
 Future<Position> myPosition() async {
   if (!await Geolocator.isLocationServiceEnabled()) {
