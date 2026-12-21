@@ -6,7 +6,7 @@ import 'package:flutter/foundation.dart'; // para debugPrint
 import 'package:http/http.dart' as http;
 import 'package:medium_weather_app/models/city.dart';
 
-/// Busca ciudades por nombre en la API de Geocoding de Open-Meteo.
+/// Busca ciudades por nombre en la API Geocoding de Open-Meteo.
 /// Devuelve una List<City>, vacía si no hay resultados.
 /// Todavía no comprueba statusCode ni errores de red (lo haremos en el ex03).
 Future<List<City>> searchCities(String name) async {
@@ -23,10 +23,13 @@ Future<List<City>> searchCities(String name) async {
 
   // Para acceder a los datos del json hay que convertirlo a Map (parecido al objeto de JS)
   final Map<String, dynamic> data = jsonDecode(response.body);
-
-    // Si no hay resultados, porque la API no manda la clave 'results': data['results'] es null.
+  
+  // Acceso a 'results'
+  // Si no hay resultados, porque la API no manda la clave 'results': data['results'] es null.
   // Con ?? lo cambio por una lista vacía (sin él: 'Null' is not a subtype of 'List<dynamic>').
   final List<dynamic> results = data['results'] ?? [];
+
+  // Mapeo de results para tener en una List todas las ciudades de la response
   final List<City> cities = results.map((json) => City.fromJson(json)).toList();
 
    return cities;

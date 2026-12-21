@@ -1,5 +1,6 @@
 /// Una ciudad de la API de Geocoding. Solo guarda datos: no hace peticiones ni dibuja nada.
 /// Con una clase, VS Code autocompleta los campos y un nombre mal escrito no compila.
+library;
 
 class City {
   final String name;

@@ -34,6 +34,7 @@ class MyHomePage extends StatefulWidget {
 class _MyHomePageState extends State<MyHomePage> {
   String _location = '';
   List<City> _cities = [];
+  final TextEditingController _controller = TextEditingController();
 
   /// Se ejecuta una sola vez, al crear el State y antes del primer build.
   /// Llama a _getPosition sin await (sin esperarla) porque initState no puede ser async.
@@ -42,6 +43,13 @@ class _MyHomePageState extends State<MyHomePage> {
   void initState() {
     super.initState(); // obligatorio siempre en la primera línea (para que el padre haga su parte primero)
     _getPosition();
+  }
+
+  /// Libera el controller del TextField cuando la pantalla desaparece
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
   }
 
   /// Cada vez que cambia el texto en el buscador obtiene de una API las ciudades que encajan con ese texto y actualiza con el resultado la lista _cities del state.
@@ -66,6 +74,18 @@ class _MyHomePageState extends State<MyHomePage> {
     setState(() {
       _location = value;
     });
+  }
+
+  /// Enseña en las pestañas la ciudad elegida, cierra la lista y el teclado, y vacía el buscador.
+  void _onCitySelected(City city) {
+    setState(() {
+      _location = [city.name, city.region, city.country].nonNulls.join(', ');
+      _cities = [];
+    });
+    // Tocar la lista no quita el foco al TextField: lo quitamos a mano para cerrar el teclado.
+    FocusScope.of(context).unfocus();
+    // Llamo a limpiar el buscador mediante el controller
+    _controller.clear();
   }
 
   /// Pide la posición al servicio y guarda en _location las coordenadas o un mensaje para el  usuario.
@@ -142,6 +162,8 @@ class _MyHomePageState extends State<MyHomePage> {
               prefixIcon: Icon(Icons.search),
               prefixIconColor: Theme.of(context).colorScheme.onPrimary,
             ),
+            // Objeto que conecto al TextField y que me deja leer o cambiar su texto
+            controller: _controller,
             //La función (_onSubmitted) ha de tener la forma que espera el TextField, con parametro string
             onSubmitted: _onSubmitted,
             onChanged: _onChanged,
@@ -173,7 +195,10 @@ class _MyHomePageState extends State<MyHomePage> {
                     ListTile(
                       title: Text(city.name),
                       // Si ninguno de los dos es null, juntalos con coma-espacio
-                      subtitle: Text([city.region, city.country].nonNulls.join(', ')),
+                      subtitle: Text(
+                        [city.region, city.country].nonNulls.join(', '),
+                      ),
+                      onTap: () => _onCitySelected(city),
                     ),
                 ],
               ),
