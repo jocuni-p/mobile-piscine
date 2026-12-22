@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:medium_weather_app/models/city.dart';
 import 'package:medium_weather_app/services/geocoding_service.dart';
 import 'package:medium_weather_app/services/location_service.dart';
+import 'package:medium_weather_app/services/weather_service.dart';
 
 void main() {
   runApp(const MyApp());
@@ -69,15 +70,21 @@ class _MyHomePageState extends State<MyHomePage> {
     debugPrint(_cities.length.toString());
   }
 
-  /// Actualiza el estado de _location
-  void _onSubmitted(String value) {
-    setState(() {
-      _location = value;
-    });
+  /// /// Busca el texto escrito y, sin elegir ninguna sugerencia, enseña la primera ciudad que encaja.
+  /// Si no encaja ninguna, avisa en las pestañas.
+  Future<void> _onSubmitted(String value) async {
+    final cities = await searchCities(value);
+    if (cities.isEmpty) {
+      setState(() {
+        _location = 'No city found for "$value"';
+      });
+      return;
+    }
+    await _onCitySelected(cities.first);
   }
 
   /// Enseña en las pestañas la ciudad elegida, cierra la lista y el teclado, y vacía el buscador.
-  void _onCitySelected(City city) {
+  Future<void> _onCitySelected(City city) async {
     setState(() {
       _location = [city.name, city.region, city.country].nonNulls.join(', ');
       _cities = [];
@@ -86,6 +93,11 @@ class _MyHomePageState extends State<MyHomePage> {
     FocusScope.of(context).unfocus();
     // Llamo a limpiar el buscador mediante el controller
     _controller.clear();
+
+    final weather = await fetchWeather(city.latitude, city.longitude);
+    debugPrint(
+      '${weather.temperature} °C, code ${weather.weatherCode}, ${weather.windSpeed} km/h',
+    );
   }
 
   /// Pide la posición al servicio y guarda en _location las coordenadas o un mensaje para el  usuario.
