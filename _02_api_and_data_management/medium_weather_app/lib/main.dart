@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:medium_weather_app/models/city.dart';
+import 'package:medium_weather_app/models/current_weather.dart';
 import 'package:medium_weather_app/services/geocoding_service.dart';
 import 'package:medium_weather_app/services/location_service.dart';
 import 'package:medium_weather_app/services/weather_service.dart';
@@ -35,6 +36,8 @@ class MyHomePage extends StatefulWidget {
 class _MyHomePageState extends State<MyHomePage> {
   String _location = '';
   List<City> _cities = [];
+  CurrentWeather? _weather;
+
   final TextEditingController _controller = TextEditingController();
 
   /// Se ejecuta una sola vez, al crear el State y antes del primer build.
@@ -55,49 +58,65 @@ class _MyHomePageState extends State<MyHomePage> {
 
   /// Cada vez que cambia el texto en el buscador obtiene de una API las ciudades que encajan con ese texto y actualiza con el resultado la lista _cities del state.
   Future<void> _onChanged(String value) async {
-    debugPrint(value);
     if (value.length < 2) {
       setState(() {
         _cities = [];
       });
-      debugPrint(_cities.length.toString());
       return;
     }
     final cities = await searchCities(value);
     setState(() {
       _cities = cities;
     });
-    debugPrint(_cities.length.toString());
   }
 
-  /// /// Busca el texto escrito y, sin elegir ninguna sugerencia, enseña la primera ciudad que encaja.
+  /// Busca el texto escrito y, sin elegir ninguna sugerencia, enseña la primera ciudad que encaja.
   /// Si no encaja ninguna, avisa en las pestañas.
   Future<void> _onSubmitted(String value) async {
     final cities = await searchCities(value);
     if (cities.isEmpty) {
       setState(() {
         _location = 'No city found for "$value"';
+        _weather = null;
       });
       return;
     }
     await _onCitySelected(cities.first);
   }
 
+  /// Pide el tiempo de unas coordenadas y lo guarda en _weather.
+  Future<void> _loadWeather(double latitude, double longitude) async {
+    final weather = await fetchWeather(latitude, longitude);
+    setState(() {
+      _weather = weather;
+    });
+  }
+
+  /// Cierra la búsqueda: vacía las sugerencias y el texto, y esconde el teclado.
+  void _closeSearch() {
+    setState(() {
+      _cities = [];
+    });
+    // Quitar el foco al TextField para que se cierre el teclado.
+    FocusScope.of(context).unfocus();
+    // Limpiar el buscador mediante el controller
+    _controller.clear();
+  }
+
   /// Enseña en las pestañas la ciudad elegida, cierra la lista y el teclado, y vacía el buscador.
   Future<void> _onCitySelected(City city) async {
     setState(() {
       _location = [city.name, city.region, city.country].nonNulls.join(', ');
-      _cities = [];
+      _weather = null; // Limpia lo que pueda contener de una ciudad anterior
     });
-    // Tocar la lista no quita el foco al TextField: lo quitamos a mano para cerrar el teclado.
-    FocusScope.of(context).unfocus();
-    // Llamo a limpiar el buscador mediante el controller
-    _controller.clear();
+    _closeSearch();
+    await _loadWeather(city.latitude, city.longitude);
+  }
 
-    final weather = await fetchWeather(city.latitude, city.longitude);
-    debugPrint(
-      '${weather.temperature} °C, code ${weather.weatherCode}, ${weather.windSpeed} km/h',
-    );
+  /// Botón del GPS: cierra la búsqueda y pide la posición.
+  Future<void> _onLocationPressed() async {
+    _closeSearch();
+    await _getPosition();
   }
 
   /// Pide la posición al servicio y guarda en _location las coordenadas o un mensaje para el  usuario.
@@ -110,7 +129,9 @@ class _MyHomePageState extends State<MyHomePage> {
       // Un setState sirve para cambiar una variable y avisar a Flutter de que vuelva a dibujar la pantalla.
       setState(() {
         _location = '${coords.latitude}, ${coords.longitude}';
+        _weather = null;
       });
+      await _loadWeather(coords.latitude, coords.longitude);
     } on LocationException catch (e) {
       // traduce e.reason a un texto para el usuario
       final message = switch (e.reason) {
@@ -120,12 +141,14 @@ class _MyHomePageState extends State<MyHomePage> {
       };
       setState(() {
         _location = message;
+        _weather = null;
       });
     } catch (e) {
       // Genérico para pillar los posibles errores que no entren en LocationException
       debugPrint(e.toString());
       setState(() {
         _location = 'Could not get your location';
+        _weather = null;
       });
     }
   }
@@ -135,6 +158,22 @@ class _MyHomePageState extends State<MyHomePage> {
     return Column(
       mainAxisAlignment: .center,
       children: [Text(tabName), Text(_location)],
+    );
+  }
+
+  /// Contenido de la pestaña Currently: la ciudad y su tiempo actual.
+  Widget _buildCurrentPage() {
+    final weather = _weather;
+    return Column(
+      mainAxisAlignment: .center,
+      children: [
+        Text(_location),
+        if (weather != null) ...[
+          // Solo si se cumple la condicion añade los widgets a la lista
+          Text('${weather.temperature} °C'),
+          Text('${weather.windSpeed} km/h'),
+        ],
+      ],
     );
   }
 
@@ -187,21 +226,19 @@ class _MyHomePageState extends State<MyHomePage> {
             IconButton(
               icon: const Icon(Icons.my_location),
               color: Theme.of(context).colorScheme.onPrimary,
-              onPressed: _getPosition,
+              onPressed: _onLocationPressed,
             ),
           ],
         ),
         body: _cities.isEmpty
             ? TabBarView(
                 children: [
-                  _buildTabPage('Currently'),
+                  _buildCurrentPage(),
                   _buildTabPage('Today'),
                   _buildTabPage('Weekly'),
                 ],
               )
             : ListView(
-                //children: _cities.map((city) => Text(city.name)).toList(),
-                // otra forma, mas habitual, de hacerlo en Flutter
                 children: [
                   for (final city in _cities)
                     ListTile(

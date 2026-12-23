@@ -16,7 +16,7 @@ Future<List<City>> searchCities(String name) async {
     //'count': '4',  // Si no lo especifico, la API tiene un count de 10 results por defecto
     'language': 'en',
   });
-  debugPrint(uri.toString());
+  //debugPrint(uri.toString());
 
   //Hacer la peticion
   final response = await http.get(uri);
