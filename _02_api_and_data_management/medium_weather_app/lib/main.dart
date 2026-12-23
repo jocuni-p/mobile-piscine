@@ -37,6 +37,7 @@ class _MyHomePageState extends State<MyHomePage> {
   String _location = '';
   List<City> _cities = [];
   CurrentWeather? _weather;
+  bool _isLoading = true;
 
   final TextEditingController _controller = TextEditingController();
 
@@ -86,9 +87,14 @@ class _MyHomePageState extends State<MyHomePage> {
 
   /// Pide el tiempo de unas coordenadas y lo guarda en _weather.
   Future<void> _loadWeather(double latitude, double longitude) async {
+    setState(() {
+      _isLoading = true;
+    });
+    //await Future.delayed(const Duration(seconds: 3)); // PROVISIONAL: borrar
     final weather = await fetchWeather(latitude, longitude);
     setState(() {
       _weather = weather;
+      _isLoading = false;
     });
   }
 
@@ -142,6 +148,7 @@ class _MyHomePageState extends State<MyHomePage> {
       setState(() {
         _location = message;
         _weather = null;
+        _isLoading = false;
       });
     } catch (e) {
       // Genérico para pillar los posibles errores que no entren en LocationException
@@ -149,6 +156,7 @@ class _MyHomePageState extends State<MyHomePage> {
       setState(() {
         _location = 'Could not get your location';
         _weather = null;
+        _isLoading = false;
       });
     }
   }
@@ -168,6 +176,7 @@ class _MyHomePageState extends State<MyHomePage> {
       mainAxisAlignment: .center,
       children: [
         Text(_location),
+        if (_isLoading) const CircularProgressIndicator(),
         if (weather != null) ...[
           // Solo si se cumple la condicion añade los widgets a la lista
           Text('${weather.temperature} °C'),
