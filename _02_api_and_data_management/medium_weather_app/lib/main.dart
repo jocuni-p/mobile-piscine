@@ -4,6 +4,7 @@ import 'package:medium_weather_app/models/current_weather.dart';
 import 'package:medium_weather_app/services/geocoding_service.dart';
 import 'package:medium_weather_app/services/location_service.dart';
 import 'package:medium_weather_app/services/weather_service.dart';
+import 'package:medium_weather_app/utils/weather_description.dart';
 
 void main() {
   runApp(const MyApp());
@@ -180,6 +181,7 @@ class _MyHomePageState extends State<MyHomePage> {
         if (weather != null) ...[
           // Solo si se cumple la condicion añade los widgets a la lista
           Text('${weather.temperature} °C'),
+          Text(weatherDescription(weather.weatherCode)),
           Text('${weather.windSpeed} km/h'),
         ],
       ],
