@@ -218,6 +218,34 @@ class _MyHomePageState extends State<MyHomePage> {
     );
   }
 
+  /// Contenido de la pestaña Weekly: la ciudad y el tiempo de cada día de la semana.
+  Widget _buildWeeklyPage() {
+    final forecast = _forecast;
+    return Column(
+      children: [
+        Text(_location),
+        if (_isLoading) const CircularProgressIndicator(),
+        if (forecast != null)
+          Expanded(
+            child: ListView(
+              children: [
+                for (final item in forecast.daily)
+                  ListTile(
+                    leading: Text(
+                      '${item.date.day}/${item.date.month}',
+                    ), // leading: hueco de la izquierda
+                    title: Text('${item.temperatureMin} °C / ${item.temperatureMax} °C'),
+                    trailing: Text(
+                      weatherDescription(item.weatherCode),
+                    ), // trailing: hueco de la derecha
+                  ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
@@ -276,7 +304,7 @@ class _MyHomePageState extends State<MyHomePage> {
                 children: [
                   _buildCurrentPage(),
                   _buildTodayPage(),
-                  _buildTabPage('Weekly'),
+                  _buildWeeklyPage(),
                 ],
               )
             : ListView(
