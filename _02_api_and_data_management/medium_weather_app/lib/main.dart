@@ -187,6 +187,37 @@ class _MyHomePageState extends State<MyHomePage> {
     );
   }
 
+  /// Contenido de la pestaña Today: la ciudad y el tiempo de cada hora de hoy.
+  Widget _buildTodayPage() {
+    final forecast = _forecast;
+    return Column(
+      children: [
+        Text(_location),
+        if (_isLoading) const CircularProgressIndicator(),
+        if (forecast != null)
+          Expanded(
+            child: ListView(
+              children: [
+                for (final hour in forecast.hourly)
+                  ListTile(
+                    leading: Text(
+                      '${hour.time.hour}:00',
+                    ), // leading: hueco de la izquierda
+                    title: Text('${hour.temperature} °C'),
+                    subtitle: Text(
+                      weatherDescription(hour.weatherCode),
+                    ), // la descripción
+                    trailing: Text(
+                      '${hour.windSpeed} km/h',
+                    ), // trailing: hueco de la derecha
+                  ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
@@ -244,7 +275,7 @@ class _MyHomePageState extends State<MyHomePage> {
             ? TabBarView(
                 children: [
                   _buildCurrentPage(),
-                  _buildTabPage('Today'),
+                  _buildTodayPage(),
                   _buildTabPage('Weekly'),
                 ],
               )
