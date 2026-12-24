@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:medium_weather_app/models/city.dart';
-import 'package:medium_weather_app/models/current_weather.dart';
+import 'package:medium_weather_app/models/forecast.dart';
 import 'package:medium_weather_app/services/geocoding_service.dart';
 import 'package:medium_weather_app/services/location_service.dart';
 import 'package:medium_weather_app/services/weather_service.dart';
@@ -37,7 +37,7 @@ class MyHomePage extends StatefulWidget {
 class _MyHomePageState extends State<MyHomePage> {
   String _location = '';
   List<City> _cities = [];
-  CurrentWeather? _weather;
+  Forecast? _forecast;
   bool _isLoading = true;
 
   final TextEditingController _controller = TextEditingController();
@@ -79,22 +79,21 @@ class _MyHomePageState extends State<MyHomePage> {
     if (cities.isEmpty) {
       setState(() {
         _location = 'No city found for "$value"';
-        _weather = null;
+        _forecast = null;
       });
       return;
     }
     await _onCitySelected(cities.first);
   }
 
-  /// Pide el tiempo de unas coordenadas y lo guarda en _weather.
+  /// Pide el tiempo de unas coordenadas y lo guarda en _forecast.
   Future<void> _loadWeather(double latitude, double longitude) async {
     setState(() {
       _isLoading = true;
     });
-    //await Future.delayed(const Duration(seconds: 3)); // PROVISIONAL: borrar
-    final weather = await fetchWeather(latitude, longitude);
+    final forecast = await fetchWeather(latitude, longitude);
     setState(() {
-      _weather = weather;
+      _forecast = forecast;
       _isLoading = false;
     });
   }
@@ -114,7 +113,7 @@ class _MyHomePageState extends State<MyHomePage> {
   Future<void> _onCitySelected(City city) async {
     setState(() {
       _location = [city.name, city.region, city.country].nonNulls.join(', ');
-      _weather = null; // Limpia lo que pueda contener de una ciudad anterior
+      _forecast = null; // Limpia lo que pueda contener de una ciudad anterior
     });
     _closeSearch();
     await _loadWeather(city.latitude, city.longitude);
@@ -136,7 +135,7 @@ class _MyHomePageState extends State<MyHomePage> {
       // Un setState sirve para cambiar una variable y avisar a Flutter de que vuelva a dibujar la pantalla.
       setState(() {
         _location = '${coords.latitude}, ${coords.longitude}';
-        _weather = null;
+        _forecast = null;
       });
       await _loadWeather(coords.latitude, coords.longitude);
     } on LocationException catch (e) {
@@ -148,7 +147,7 @@ class _MyHomePageState extends State<MyHomePage> {
       };
       setState(() {
         _location = message;
-        _weather = null;
+        _forecast = null;
         _isLoading = false;
       });
     } catch (e) {
@@ -156,7 +155,7 @@ class _MyHomePageState extends State<MyHomePage> {
       debugPrint(e.toString());
       setState(() {
         _location = 'Could not get your location';
-        _weather = null;
+        _forecast = null;
         _isLoading = false;
       });
     }
@@ -172,7 +171,7 @@ class _MyHomePageState extends State<MyHomePage> {
 
   /// Contenido de la pestaña Currently: la ciudad y su tiempo actual.
   Widget _buildCurrentPage() {
-    final weather = _weather;
+    final weather = _forecast?.current;
     return Column(
       mainAxisAlignment: .center,
       children: [
