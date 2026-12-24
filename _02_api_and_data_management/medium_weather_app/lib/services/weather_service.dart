@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:medium_weather_app/models/forecast.dart';
 
-/// Pide a Open-Meteo el tiempo de unas coordenadas: el actual y el de cada hora de hoy.
+/// Pide a Open-Meteo el tiempo de unas coordenadas: el actual,el de cada hora de hoy y el de los próximos 7 dias.
 Future<Forecast> fetchWeather(double latitude, double longitude) async {
   // Confección del URL que hará la petición (todos los valores tienen que ser texto)
   final uri = Uri.https('api.open-meteo.com', 'v1/forecast', {
@@ -10,8 +10,9 @@ Future<Forecast> fetchWeather(double latitude, double longitude) async {
     'longitude': longitude.toString(),
     'current': 'temperature_2m,weather_code,wind_speed_10m',
     'hourly': 'temperature_2m,weather_code,wind_speed_10m',
+    'daily': 'temperature_2m_max,temperature_2m_min,weather_code',
     'timezone': 'auto',
-    'forecast_days': '1',
+    'forecast_days': '7',
   });
   final response = await http.get(uri);
   final Map<String, dynamic> data = jsonDecode(response.body);
