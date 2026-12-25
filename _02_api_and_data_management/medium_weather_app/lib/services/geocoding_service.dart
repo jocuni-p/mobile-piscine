@@ -7,7 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:medium_weather_app/models/city.dart';
 
 /// Busca ciudades por nombre en la API Geocoding de Open-Meteo.
-/// Devuelve una List<City>, vacía si no hay resultados.
+/// Devuelve una `List<City>`, vacía si no hay resultados.
 /// Todavía no comprueba statusCode ni errores de red (lo haremos en el ex03).
 Future<List<City>> searchCities(String name) async {
   //Construir la Uri. El mismo Uri ya codifica los parametros para http

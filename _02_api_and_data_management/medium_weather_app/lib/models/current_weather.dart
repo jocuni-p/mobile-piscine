@@ -1,6 +1,5 @@
 /// El tiempo que hace ahora en un sitio (la clave `current` de la API Forecast).
 /// Solo guarda datos: no hace peticiones ni dibuja nada.
-
 class CurrentWeather {
   final double temperature;
   final int weatherCode;
