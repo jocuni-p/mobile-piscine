@@ -1,8 +1,10 @@
 //https://geocoding-api.open-meteo.com/v1/search?name=Barcelona&count=5&language=en
 
 import 'dart:convert';
+import 'dart:ui';
 
 //import 'package:flutter/foundation.dart'; // para debugPrint
+import 'package:geocoding/geocoding.dart';
 import 'package:http/http.dart' as http;
 import 'package:medium_weather_app/models/city.dart';
 
@@ -33,4 +35,24 @@ Future<List<City>> searchCities(String name) async {
   final List<City> cities = results.map((json) => City.fromJson(json)).toList();
 
    return cities;
+}
+
+/// Busca la ciudad que hay en unas coordenadas.
+/// Devuelve null si no encuentra ninguna.
+Future<City?> cityFromCoordinates(double latitude, double longitude) async {
+  final geocoding = Geocoding(locale: const Locale('en'));
+  final places = await geocoding.placemarkFromCoordinates(latitude, longitude);
+  if (places.isEmpty) return null;
+
+  final place = places.first;
+  final name = place.locality ?? place.subAdministrativeArea;
+  if (name == null) return null;
+
+  return City(
+    name: name,
+    region: place.administrativeArea,
+    country: place.country,
+    latitude: latitude,
+    longitude: longitude,
+  );
 }

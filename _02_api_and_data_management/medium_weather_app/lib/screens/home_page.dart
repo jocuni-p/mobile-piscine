@@ -94,7 +94,7 @@ class _MyHomePageState extends State<MyHomePage> {
   /// Enseña en las pestañas la ciudad elegida, cierra la lista y el teclado, y vacía el buscador.
   Future<void> _onCitySelected(City city) async {
     setState(() {
-      _location = [city.name, city.region, city.country].nonNulls.join(', ');
+      _location = city.fullName;
       _forecast = null; // Limpia lo que pueda contener de una ciudad anterior
     });
     _closeSearch();
@@ -104,7 +104,24 @@ class _MyHomePageState extends State<MyHomePage> {
   /// Botón del GPS: cierra la búsqueda y pide la posición.
   Future<void> _onLocationPressed() async {
     _closeSearch();
+    setState(() {
+      _location = ''; // Limpia location anterior mientras obtiene la posicion y nueva location
+      _isLoading = true; // Para ver el spinner mientras obtiene la posición
+      _forecast = null; // Limpia el weather anterior mientras obtiene el nuevo
+    });
     await _getPosition();
+  }
+
+  /// Nombre del lugar que hay en unas coordenadas.
+  /// Si no se puede saber, devuelve las coordenadas como texto.
+  Future<String> _placeName(double latitude, double longitude) async {
+    try {
+      final city = await cityFromCoordinates(latitude, longitude);
+      if (city != null) return city.fullName;
+    } catch (e) {
+      debugPrint('Reverse geocoding failed: $e');
+    }
+    return ('$latitude, $longitude');
   }
 
   /// Pide la posición al servicio y guarda en _location las coordenadas o un mensaje para el  usuario.
@@ -113,10 +130,11 @@ class _MyHomePageState extends State<MyHomePage> {
   Future<void> _getPosition() async {
     try {
       final coords = await myPosition();
+      final name = await _placeName(coords.latitude, coords.longitude);
       //La forma de llamar a setState: pasandole una funcion anónima como parámetro
       // Un setState sirve para cambiar una variable y avisar a Flutter de que vuelva a dibujar la pantalla.
       setState(() {
-        _location = '${coords.latitude}, ${coords.longitude}';
+        _location = name;
         _forecast = null;
       });
       await _loadWeather(coords.latitude, coords.longitude);
