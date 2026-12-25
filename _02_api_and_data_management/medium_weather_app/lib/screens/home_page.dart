@@ -4,6 +4,7 @@ import 'package:medium_weather_app/models/forecast.dart';
 import 'package:medium_weather_app/services/geocoding_service.dart';
 import 'package:medium_weather_app/services/location_service.dart';
 import 'package:medium_weather_app/services/weather_service.dart';
+import 'package:medium_weather_app/widgets/city_search_field.dart';
 import 'package:medium_weather_app/widgets/current_tab.dart';
 import 'package:medium_weather_app/widgets/today_tab.dart';
 import 'package:medium_weather_app/widgets/weekly_tab.dart';
@@ -151,38 +152,10 @@ class _MyHomePageState extends State<MyHomePage> {
         appBar: AppBar(
           backgroundColor: Theme.of(context).colorScheme.primary,
           // El AppBar le da al title un ancho limitado. TextField lo necesita: sin límite de ancho, da error.
-          title: TextField(
-            cursorColor: Theme.of(context).colorScheme.onPrimary,
-            style: TextStyle(color: Theme.of(context).colorScheme.onPrimary),
-            decoration: InputDecoration(
-              // Hace un poco mas bajo el TextField para que se vean sus bordes en el appBar
-              isDense: true,
-              hintText: "Search a city",
-              hintStyle: TextStyle(
-                color: Theme.of(context).colorScheme.onPrimary,
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.all(Radius.circular(30)),
-                borderSide: BorderSide(
-                  color: Theme.of(context).colorScheme.onPrimary,
-                  width: 1.5,
-                ),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.all(Radius.circular(30)),
-                borderSide: BorderSide(
-                  color: Theme.of(context).colorScheme.onPrimary,
-                  width: 1.5,
-                ),
-              ),
-              prefixIcon: Icon(Icons.search),
-              prefixIconColor: Theme.of(context).colorScheme.onPrimary,
-            ),
-            // Objeto que conecto al TextField y que me deja leer o cambiar su texto
+          title: CitySearchField(
             controller: _controller,
-            //La función (_onSubmitted) ha de tener la forma que espera el TextField, con parametro string
-            onSubmitted: _onSubmitted,
             onChanged: _onChanged,
+            onSubmitted: _onSubmitted,
           ),
           //actions es una lista de widgets
           actions: [
