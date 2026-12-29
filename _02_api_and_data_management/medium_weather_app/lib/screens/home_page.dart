@@ -48,10 +48,15 @@ class _MyHomePageState extends State<MyHomePage> {
       });
       return;
     }
-    final cities = await searchCities(value);
-    setState(() {
-      _cities = cities;
-    });
+    try {
+      final cities = await searchCities(value);
+      setState(() {
+        _cities = cities;
+      });
+    } catch (e) {
+      debugPrint(e.toString());
+      _showConnectionError();
+    }
   }
 
   /// Se ejecuta al hacerle enter al search. Busca el texto escrito y, sin elegir ninguna sugerencia, enseña la primera ciudad que encaja.
@@ -73,12 +78,14 @@ class _MyHomePageState extends State<MyHomePage> {
     }
   }
 
-  /// Maneja posibles errores de conexion (codeStatus != 200) de _loadWeather() 
+  /// Avisa en las pestañas de que ha fallado la conexión con la API.
+  /// Vacía también las sugerencias, para que la lista no tape el mensaje de error.
   void _showConnectionError() {
     setState(() {
       _location = 'Connection to the API failed. Check your internet connection and try again.';
       _forecast = null;
       _isLoading = false;
+      _cities = [];
     });
   }
 
@@ -93,7 +100,7 @@ class _MyHomePageState extends State<MyHomePage> {
         _forecast = forecast;
         _isLoading = false;
       });
-    // Pillará las posibles exceptions del fetchWeather (fallos de conexion y códigos 400 ) 
+      // Pillará las posibles exceptions del fetchWeather (fallos de conexion y códigos 400 )
     } catch (e) {
       debugPrint(e.toString());
       _showConnectionError();
