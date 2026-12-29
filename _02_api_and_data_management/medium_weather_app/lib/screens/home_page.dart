@@ -189,7 +189,7 @@ class _MyHomePageState extends State<MyHomePage> {
       // Genérico para pillar los posibles errores que no sean de tipo LocationException
       debugPrint(e.toString());
       setState(() {
-        _location = 'Could not get your location';
+        _location = 'Could not get your location. Try again or search for a city.';
         _forecast = null;
         _isLoading = false;
       });

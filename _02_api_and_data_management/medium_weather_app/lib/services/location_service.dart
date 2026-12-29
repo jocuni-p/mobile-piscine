@@ -31,5 +31,5 @@ Future<Position> myPosition() async {
   if (permission == LocationPermission.deniedForever) {
     throw LocationException(LocationError.permissionDeniedForever);
   }
-  return Geolocator.getCurrentPosition();
+  return Geolocator.getCurrentPosition().timeout(const Duration(seconds:15));
 }

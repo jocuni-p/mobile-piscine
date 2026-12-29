@@ -45,7 +45,7 @@ Future<List<City>> searchCities(String name) async {
 /// Devuelve null si no encuentra ninguna.
 Future<City?> cityFromCoordinates(double latitude, double longitude) async {
   final geocoding = Geocoding(locale: const Locale('en'));
-  final places = await geocoding.placemarkFromCoordinates(latitude, longitude);
+  final places = await geocoding.placemarkFromCoordinates(latitude, longitude).timeout(const Duration(seconds: 5));
   if (places.isEmpty) return null;
 
   final place = places.first;
