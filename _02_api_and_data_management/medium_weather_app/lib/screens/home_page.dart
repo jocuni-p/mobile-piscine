@@ -54,18 +54,32 @@ class _MyHomePageState extends State<MyHomePage> {
     });
   }
 
-  /// Busca el texto escrito y, sin elegir ninguna sugerencia, enseña la primera ciudad que encaja.
+  /// Se ejecuta al hacerle enter al search. Busca el texto escrito y, sin elegir ninguna sugerencia, enseña la primera ciudad que encaja.
   /// Si no encaja ninguna, avisa en las pestañas.
   Future<void> _onSubmitted(String value) async {
-    final cities = await searchCities(value);
-    if (cities.isEmpty) {
-      setState(() {
-        _location = 'No city found for "$value"';
-        _forecast = null;
-      });
-      return;
+    try {
+      final cities = await searchCities(value);
+      if (cities.isEmpty) {
+        setState(() {
+          _location = 'No city found for "$value"';
+          _forecast = null;
+        });
+        return;
+      }
+      await _onCitySelected(cities.first);
+    } catch (e) {
+      debugPrint(e.toString());
+      _showConnectionError();
     }
-    await _onCitySelected(cities.first);
+  }
+
+  /// Maneja posibles errores de conexion (codeStatus != 200) de _loadWeather() 
+  void _showConnectionError() {
+    setState(() {
+      _location = 'Connection to the API failed. Check your internet connection and try again.';
+      _forecast = null;
+      _isLoading = false;
+    });
   }
 
   /// Pide el tiempo de unas coordenadas y lo guarda en _forecast.
@@ -73,11 +87,17 @@ class _MyHomePageState extends State<MyHomePage> {
     setState(() {
       _isLoading = true;
     });
-    final forecast = await fetchWeather(latitude, longitude);
-    setState(() {
-      _forecast = forecast;
-      _isLoading = false;
-    });
+    try {
+      final forecast = await fetchWeather(latitude, longitude);
+      setState(() {
+        _forecast = forecast;
+        _isLoading = false;
+      });
+    // Pillará las posibles exceptions del fetchWeather (fallos de conexion y códigos 400 ) 
+    } catch (e) {
+      debugPrint(e.toString());
+      _showConnectionError();
+    }
   }
 
   /// Cierra la búsqueda: vacía las sugerencias y el texto, y esconde el teclado.
@@ -151,7 +171,7 @@ class _MyHomePageState extends State<MyHomePage> {
         _isLoading = false;
       });
     } catch (e) {
-      // Genérico para pillar los posibles errores que no entren en LocationException
+      // Genérico para pillar los posibles errores que no sean de tipo LocationException
       debugPrint(e.toString());
       setState(() {
         _location = 'Could not get your location';

@@ -15,6 +15,10 @@ Future<Forecast> fetchWeather(double latitude, double longitude) async {
     'forecast_days': '7',
   });
   final response = await http.get(uri);
+  // Validamos si el codigo de respuesta es correcto, sino lanzamos una exception
+  if (response.statusCode != 200) {
+    throw Exception('HTTP ${response.statusCode}');
+  }
   final Map<String, dynamic> data = jsonDecode(response.body);
   return Forecast.fromJson(data);
 }
