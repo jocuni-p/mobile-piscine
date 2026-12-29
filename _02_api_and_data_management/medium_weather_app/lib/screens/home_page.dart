@@ -62,11 +62,19 @@ class _MyHomePageState extends State<MyHomePage> {
   /// Se ejecuta al hacerle enter al search. Busca el texto escrito y, sin elegir ninguna sugerencia, enseña la primera ciudad que encaja.
   /// Si no encaja ninguna, avisa en las pestañas.
   Future<void> _onSubmitted(String value) async {
+    final name = value.trim();
+    if (name.isEmpty) {
+      setState(() {
+        _location = 'Please, enter a valid city name';
+        _forecast = null;
+      });
+      return;
+    }
     try {
-      final cities = await searchCities(value);
+      final cities = await searchCities(name);
       if (cities.isEmpty) {
         setState(() {
-          _location = 'No city found for "$value"';
+          _location = 'No city found for "$name"';
           _forecast = null;
         });
         return;

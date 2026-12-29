@@ -14,7 +14,8 @@ Future<Forecast> fetchWeather(double latitude, double longitude) async {
     'timezone': 'auto',
     'forecast_days': '7',
   });
-  final response = await http.get(uri);
+  // Si pasan 10 segundos sin respuesta lanza un TimeoutException
+  final response = await http.get(uri).timeout(const Duration(seconds: 10));
   // Validamos si el codigo de respuesta es correcto, sino lanzamos una exception
   if (response.statusCode != 200) {
     throw Exception('HTTP ${response.statusCode}');
