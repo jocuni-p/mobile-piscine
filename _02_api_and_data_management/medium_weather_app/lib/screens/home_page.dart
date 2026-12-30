@@ -50,10 +50,12 @@ class _MyHomePageState extends State<MyHomePage> {
     }
     try {
       final cities = await searchCities(value);
+      if (value != _controller.text) return; // respuesta vieja: no la uso (evito que aparezca la lista de las ciudades de la respuesta vieja y mas lenta)
       setState(() {
         _cities = cities;
       });
     } catch (e) {
+      if (value != _controller.text) return;
       debugPrint(e.toString());
       _showConnectionError();
     }
@@ -189,7 +191,8 @@ class _MyHomePageState extends State<MyHomePage> {
       // Genérico para pillar los posibles errores que no sean de tipo LocationException
       debugPrint(e.toString());
       setState(() {
-        _location = 'Could not get your location. Try again or search for a city.';
+        _location =
+            'Could not get your location. Try again or search for a city.';
         _forecast = null;
         _isLoading = false;
       });
