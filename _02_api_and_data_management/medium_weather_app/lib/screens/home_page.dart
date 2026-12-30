@@ -22,6 +22,9 @@ class _MyHomePageState extends State<MyHomePage> {
   Forecast? _forecast;
   bool _isLoading = true;
 
+  ///Control de la última petición de un lugar, para que no se mezclen respuestas que han llegado a diferente velocidad. Fuera de setState porque no ha de redibujar y build no la usa.
+  int _lastRequest = 0;
+
   final TextEditingController _controller = TextEditingController();
 
   /// Se ejecuta una sola vez, al crear el State y antes del primer build.
@@ -64,25 +67,31 @@ class _MyHomePageState extends State<MyHomePage> {
   /// Se ejecuta al hacerle enter al search. Busca el texto escrito y, sin elegir ninguna sugerencia, enseña la primera ciudad que encaja.
   /// Si no encaja ninguna, avisa en las pestañas.
   Future<void> _onSubmitted(String value) async {
+    final request =
+        ++_lastRequest; // descarta lo que estuviera pendiente (el GPS)
     final name = value.trim();
     if (name.isEmpty) {
       setState(() {
         _location = 'Please, enter a valid city name';
         _forecast = null;
+        _isLoading = false;
       });
       return;
     }
     try {
       final cities = await searchCities(name);
+      if (request != _lastRequest) return; // respuesta vieja: no la uso
       if (cities.isEmpty) {
         setState(() {
           _location = 'No city found for "$name"';
           _forecast = null;
+          _isLoading = false;
         });
         return;
       }
       await _onCitySelected(cities.first);
     } catch (e) {
+      if (request != _lastRequest) return; // respuesta vieja: no la uso
       debugPrint(e.toString());
       _showConnectionError();
     }
@@ -101,17 +110,20 @@ class _MyHomePageState extends State<MyHomePage> {
 
   /// Pide el tiempo de unas coordenadas y lo guarda en _forecast.
   Future<void> _loadWeather(double latitude, double longitude) async {
+    final request = _lastRequest;
     setState(() {
       _isLoading = true;
     });
     try {
       final forecast = await fetchWeather(latitude, longitude);
+      if (request != _lastRequest) return; // respuesta vieja: no la uso
       setState(() {
         _forecast = forecast;
         _isLoading = false;
       });
       // Pillará las posibles exceptions del fetchWeather (fallos de conexion y códigos 400 )
     } catch (e) {
+      if (request != _lastRequest) return; // respuesta vieja: no la uso
       debugPrint(e.toString());
       _showConnectionError();
     }
@@ -130,6 +142,7 @@ class _MyHomePageState extends State<MyHomePage> {
 
   /// Enseña en las pestañas la ciudad elegida, cierra la lista y el teclado, y vacía el buscador.
   Future<void> _onCitySelected(City city) async {
+    ++_lastRequest;
     setState(() {
       _location = city.fullName;
       _forecast = null; // Limpia lo que pueda contener de una ciudad anterior
@@ -165,9 +178,12 @@ class _MyHomePageState extends State<MyHomePage> {
   /// El try es necesario: quien la llama (initState, onPressed) no hace await,
   /// así que sin él nadie capturaría el error y saldría `Unhandled Exception`.
   Future<void> _getPosition() async {
+    final request = ++_lastRequest;
     try {
       final coords = await myPosition();
       final name = await _placeName(coords.latitude, coords.longitude);
+
+      if (request != _lastRequest) return; // respuesta vieja: no la uso
       //La forma de llamar a setState: pasandole una funcion anónima como parámetro
       // Un setState sirve para cambiar una variable y avisar a Flutter de que vuelva a dibujar la pantalla.
       setState(() {
@@ -176,6 +192,7 @@ class _MyHomePageState extends State<MyHomePage> {
       });
       await _loadWeather(coords.latitude, coords.longitude);
     } on LocationException catch (e) {
+      if (request != _lastRequest) return; // respuesta vieja: no la uso
       // traduce e.reason a un texto para el usuario
       final message = switch (e.reason) {
         LocationError.serviceDisabled => 'Location services are off. Turn them on in your device settings, or search for a city.',
@@ -188,6 +205,7 @@ class _MyHomePageState extends State<MyHomePage> {
         _isLoading = false;
       });
     } catch (e) {
+      if (request != _lastRequest) return; // respuesta vieja: no la uso
       // Genérico para pillar los posibles errores que no sean de tipo LocationException
       debugPrint(e.toString());
       setState(() {
